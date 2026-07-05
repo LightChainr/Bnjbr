@@ -1,6 +1,8 @@
 # BNJBR Output Schema
 
-## 1. `comparator_pool.csv`
+## 1. Admin comparator pool CSV
+
+This file is for the controller and aggregation script. Do **not** show it to reviewer agents.
 
 Required columns:
 
@@ -18,35 +20,31 @@ Field meanings:
 - `type_weight`: article-type similarity, 0-1
 - `inclusion_tier`: `primary` / `year_extended` / `adjacent_expanded` / `sensitivity_only` / `target`
 - `evidence_level`: `full_text` / `abstract_only` / `metadata_only`
-- `source_url`: OA article landing page, OA HTML, OA PDF, or local target manuscript path
-- `cluster_tags`: semicolon-separated tags for sensitivity analysis, e.g. `journal_bmc_cmt;pf_meta;computational_mechanism;geng_2024`
-- `notes`: concise inclusion rationale
+- `source_url`: admin-only source URL or local path
+- `cluster_tags`: semicolon-separated tags for sensitivity analysis
+- `notes`: admin-only inclusion rationale
 
-Related config gates in `config.json`:
+## 2. Reviewer packet index CSV
 
-- `target_comparators`: default target comparator count, currently `10`
-- `minimum_comparators`: minimum scored comparators for formal evaluation, currently `6`
-- `minimum_reviewer_agents`: minimum distinct scoring agents required in `score_sheet.csv`, currently `3`
-
-## 1b. `private_selection_notes.csv`
-
-Private controller-only notes. This file must never be passed to de-identification or scoring agents.
+This file may be shown to reviewer agents.
 
 ```csv
-paper_id,journal_name,journal_if,journal_scope_summary,inclusion_rationale,first_pass_subjective_assessment,evidence_level,source_url,cluster_tags
+paper_id,year_or_bucket,article_type,evidence_level,dossier_path,topic_cluster,method_cluster
 ```
 
-Field meanings:
+It must not include `is_target`, source URLs, true journal names, journal_relation, or admin notes.
 
-- `paper_id`: anonymous paper identifier used across the run
-- `journal_name`: real journal title, controller-only
-- `journal_if`: impact factor or equivalent journal metric, controller-only
-- `journal_scope_summary`: one- to two-sentence summary of the journal's topical scope
-- `inclusion_rationale`: why this paper was selected into the comparator pool
-- `first_pass_subjective_assessment`: controller-side early judgment; must not reach blind reviewers
-- `evidence_level`, `source_url`, `cluster_tags`: mirrored operational fields for alignment with the public comparator pool
+## 3. Retrieval decision log CSV
 
-## 2. De-identification attack report JSON
+Optional but recommended for transparency:
+
+```csv
+candidate_id,query_or_source,agent_search_step,screening_decision,reason,evidence_level,source_url,human_checked
+```
+
+This is an audit trail, not a strict reproducibility claim.
+
+## 4. De-identification attack report JSON
 
 Required keys:
 
@@ -68,53 +66,46 @@ Allowed values:
 - `re_identification_risk`: `Low` / `Medium` / `High`
 - `gate_decision`: `Pass` / `Re-anonymize before scoring`
 
-## 3. `bnjbr_metrics.json`
+## 5. Score sheet CSV
+
+```csv
+paper_id,dimension,agent_id,score,confidence,rank,reason,revision_implication
+```
+
+Required dimensions are defined by `config.json`. Current recommended fit dimension is `journal_profile_fit`. Older `journal_preference_fit` is accepted as an alias by the aggregation script.
+
+## 6. `bnjbr_metrics.json`
 
 Core keys:
 
 - `target_paper_id`
+- `retrieval_mode`
+- `retrieval_reproducibility_note`
 - `target_comparators`
 - `minimum_comparators`
 - `minimum_reviewer_agents`
-- `evidence_level_weight_map`
+- `minimum_score_completeness`
 - `valid_comparator_count`
 - `full_text_scored_comparator_count`
 - `formal_evaluation`
+- `quality_gate_details`
+- `score_completeness`
 - `deid_gate_status`
 - `selected_inclusion_tiers`
 - `comparator_pool_composition`
 - `aggregated_dimension_scores`
 - `scientific_merit_scores`
-- `journal_fit_scores`
+- `journal_profile_fit_scores`
 - `risk_scores_higher_is_worse`
+- `risk_control_scores`
 - `revision_feasibility_scores`
 - `target_scientific_percentile`
 - `target_journal_fit_percentile`
-- `target_scientific_position_label`
-- `target_journal_fit_position_label`
 - `target_submission_readiness`
 - `target_publication_risk_level`
-- `kendalls_w_by_dimension`
-- `dimension_reliability`
 - `overall_agent_agreement`
 - `sensitivity_analyses`
 - `recommendation`
-- `quality_gate_warning`
+- `quality_gate_warnings`
 
-Notes:
-
-- Numeric percentile keys remain numeric even when the report text uses softer labels such as `top tier / above all included comparators in this run`.
-- `formal_evaluation=false` means the report must be interpreted as exploratory.
-- `report_schema_version=1.3.1` adds stricter public documentation for reviewer-agent coverage and input validation.
-
-## 4. Visualization outputs
-
-Renderer outputs:
-
-```text
-results_portal.html
-results_portal.zh.html
-```
-
-These are generated from the run directory by `scripts/bnjbr_render_portal.py`.
-Presentation and section requirements are documented in `docs/visualization.md`.
+`formal_evaluation=false` means the report must be interpreted as exploratory.

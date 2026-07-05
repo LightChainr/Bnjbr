@@ -1,0 +1,3 @@
+paper_id,year_or_bucket,article_type,evidence_level,dossier_path,topic_cluster,method_cluster
+P001,2026,Original research,full_text,dossiers/P001.md,direct_topic,method_cluster_a
+P002,2026,Original research,full_text,dossiers/P002.md,direct_topic,method_cluster_a

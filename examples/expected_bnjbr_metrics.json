@@ -1,9 +1,13 @@
 {
-  "report_schema_version": "1.3.1",
+  "report_schema_version": "1.3.0",
   "target_paper_id": "P003",
+  "retrieval_mode": "agent_led_auditable",
+  "retrieval_reproducibility_note": "Comparator retrieval may be agent-led and non-deterministic; reliability is assessed through transparent inclusion notes, evidence levels, gate checks, and human inspection rather than strict search reproducibility.",
   "target_comparators": 10,
   "minimum_comparators": 6,
+  "minimum_reviewer_agents": 3,
   "minimum_formal_agreement": 0.5,
+  "minimum_score_completeness": 1.0,
   "evidence_level_weight_map": {
     "full_text": 1.0,
     "abstract_only": 0.7,
@@ -15,27 +19,67 @@
     "adjacent_expanded"
   ],
   "valid_comparator_count": 6,
-  "full_text_scored_comparator_count": 4,
+  "full_text_scored_comparator_count": 6,
   "pool_comparator_count": 6,
-  "formal_evaluation": false,
-  "full_text_gate_passed": false,
+  "formal_evaluation": true,
+  "quality_gate_details": {
+    "enough_comparators": true,
+    "enough_full_text_comparators": true,
+    "enough_reviewer_agents": true,
+    "score_completeness_passed": true,
+    "agreement_gate_passed": true,
+    "deid_gate_passed": true,
+    "minimum_reviewer_agents": 3,
+    "minimum_score_completeness": 1.0
+  },
+  "score_completeness": {
+    "agent_ids": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "agent_count": 3,
+    "required_paper_count": 7,
+    "required_dimensions": [
+      "article_type_fit",
+      "evidence_strength",
+      "interpretation_discipline",
+      "journal_profile_fit",
+      "method_rigor",
+      "method_route_fit",
+      "narrative_appeal",
+      "novelty",
+      "presentation_quality",
+      "publication_risk",
+      "reproducibility",
+      "revision_feasibility",
+      "significance",
+      "topic_fit",
+      "validation_depth"
+    ],
+    "missing_count": 0,
+    "missing_examples": [],
+    "completeness": 1.0,
+    "complete": true
+  },
+  "full_text_gate_passed": true,
   "deid_gate_status": "passed",
   "deid_gate_issues": [],
   "comparator_weights": {
     "P001": 0.92,
     "P002": 0.88,
-    "P004": 0.35277789397056447,
+    "P004": 0.5039684199579493,
     "P005": 0.3351389992720363,
     "P006": 0.2833510877763236,
-    "P007": 0.048225243958793906
+    "P007": 0.12056310989698475
   },
   "scored_comparator_weights": {
     "P001": 0.92,
     "P002": 0.88,
-    "P004": 0.35277789397056447,
+    "P004": 0.5039684199579493,
     "P005": 0.3351389992720363,
     "P006": 0.2833510877763236,
-    "P007": 0.048225243958793906
+    "P007": 0.12056310989698475
   },
   "aggregated_dimension_scores": {
     "P001": {
@@ -50,7 +94,7 @@
       "topic_fit": 8.264462809917356,
       "article_type_fit": 8.364462809917354,
       "method_route_fit": 8.164462809917355,
-      "journal_preference_fit": 8.064462809917355,
+      "journal_profile_fit": 8.064462809917355,
       "narrative_appeal": 8.164462809917355,
       "publication_risk": 2.196694214876033,
       "revision_feasibility": 8.496694214876033
@@ -67,7 +111,7 @@
       "topic_fit": 7.796694214876034,
       "article_type_fit": 7.9305785123966945,
       "method_route_fit": 7.6966942148760324,
-      "journal_preference_fit": 7.630578512396694,
+      "journal_profile_fit": 7.630578512396694,
       "narrative_appeal": 7.6966942148760324,
       "publication_risk": 2.9966942148760336,
       "revision_feasibility": 7.996694214876033
@@ -84,7 +128,7 @@
       "topic_fit": 7.796694214876034,
       "article_type_fit": 7.9305785123966945,
       "method_route_fit": 7.396694214876033,
-      "journal_preference_fit": 7.330578512396695,
+      "journal_profile_fit": 7.330578512396695,
       "narrative_appeal": 7.396694214876033,
       "publication_risk": 3.496694214876033,
       "revision_feasibility": 7.6966942148760324
@@ -101,7 +145,7 @@
       "topic_fit": 7.064462809917355,
       "article_type_fit": 7.196694214876032,
       "method_route_fit": 6.996694214876032,
-      "journal_preference_fit": 6.930578512396694,
+      "journal_profile_fit": 6.930578512396694,
       "narrative_appeal": 6.996694214876032,
       "publication_risk": 4.196694214876033,
       "revision_feasibility": 7.296694214876034
@@ -118,7 +162,7 @@
       "topic_fit": 6.796694214876033,
       "article_type_fit": 6.930578512396694,
       "method_route_fit": 6.696694214876033,
-      "journal_preference_fit": 6.630578512396694,
+      "journal_profile_fit": 6.630578512396694,
       "narrative_appeal": 6.696694214876033,
       "publication_risk": 4.996694214876032,
       "revision_feasibility": 6.996694214876032
@@ -135,7 +179,7 @@
       "topic_fit": 7.864462809917356,
       "article_type_fit": 7.996694214876033,
       "method_route_fit": 7.796694214876034,
-      "journal_preference_fit": 7.6966942148760324,
+      "journal_profile_fit": 7.6966942148760324,
       "narrative_appeal": 7.796694214876034,
       "publication_risk": 3.196694214876033,
       "revision_feasibility": 8.064462809917355
@@ -152,7 +196,7 @@
       "topic_fit": 6.296694214876033,
       "article_type_fit": 6.3966942148760335,
       "method_route_fit": 6.196694214876033,
-      "journal_preference_fit": 6.130578512396695,
+      "journal_profile_fit": 6.130578512396695,
       "narrative_appeal": 6.196694214876033,
       "publication_risk": 5.796694214876033,
       "revision_feasibility": 6.496694214876032
@@ -166,6 +210,15 @@
     "P005": 6.667471074380165,
     "P006": 7.7523140495867775,
     "P007": 6.169504132231405
+  },
+  "journal_profile_fit_scores": {
+    "P001": 8.208462809917355,
+    "P002": 7.756280991735537,
+    "P003": 7.558280991735537,
+    "P004": 7.041090909090908,
+    "P005": 6.756280991735537,
+    "P006": 7.8329586776859506,
+    "P007": 6.248826446280992
   },
   "journal_fit_scores": {
     "P001": 8.208462809917355,
@@ -203,11 +256,11 @@
     "P006": 8.064462809917355,
     "P007": 6.496694214876032
   },
-  "target_scientific_percentile": 26.109023092517344,
-  "target_journal_fit_percentile": 26.109023092517344,
+  "target_scientific_percentile": 31.53676345235993,
+  "target_journal_fit_percentile": 31.53676345235993,
   "target_scientific_position_label": "Lower-middle tier in this run",
   "target_journal_fit_position_label": "Lower-middle tier in this run",
-  "target_submission_readiness": 39.57631616476214,
+  "target_submission_readiness": 43.37573441665195,
   "target_publication_risk_level": "Low",
   "kendalls_w_by_dimension": {
     "novelty": 1.0,
@@ -221,7 +274,7 @@
     "topic_fit": 1.0,
     "article_type_fit": 1.0,
     "method_route_fit": 1.0,
-    "journal_preference_fit": 1.0,
+    "journal_profile_fit": 1.0,
     "narrative_appeal": 1.0,
     "publication_risk": 1.0,
     "revision_feasibility": 1.0
@@ -238,27 +291,28 @@
     "topic_fit": 0.8066666666666665,
     "article_type_fit": 0.8066666666666665,
     "method_route_fit": 0.8066666666666665,
-    "journal_preference_fit": 0.8066666666666665,
+    "journal_profile_fit": 0.8066666666666665,
     "narrative_appeal": 0.8066666666666665,
     "publication_risk": 0.8066666666666665,
     "revision_feasibility": 0.8066666666666665
   },
   "overall_agent_agreement": 1.0,
   "comparator_pool_composition": {
+    "retrieval_mode": "agent_led_auditable",
     "direct_topic_threshold": 0.85,
     "pool_candidate_count": 6,
     "scored_candidate_count": 6,
     "target_journal_scored_count": 4,
     "direct_topic_scored_count": 2,
     "scored_evidence_level_counts": {
-      "abstract_only": 1,
-      "full_text": 4,
-      "metadata_only": 1
+      "full_text": 6,
+      "abstract_only": 0,
+      "metadata_only": 0
     },
     "pool_evidence_level_counts": {
-      "abstract_only": 1,
-      "full_text": 4,
-      "metadata_only": 1
+      "full_text": 6,
+      "abstract_only": 0,
+      "metadata_only": 0
     },
     "scored_tier_counts": {
       "adjacent_expanded": 2,
@@ -275,7 +329,7 @@
     {
       "name": "only_target_journal",
       "remaining_comparators": 4,
-      "remaining_full_text_comparators": 3,
+      "remaining_full_text_comparators": 4,
       "evaluable": false,
       "scientific_percentile": null,
       "journal_fit_percentile": null
@@ -291,7 +345,7 @@
     {
       "name": "leave_one_cluster_out:adjacent_journal",
       "remaining_comparators": 4,
-      "remaining_full_text_comparators": 3,
+      "remaining_full_text_comparators": 4,
       "evaluable": false,
       "scientific_percentile": null,
       "journal_fit_percentile": null
@@ -299,7 +353,7 @@
     {
       "name": "leave_one_cluster_out:computational_mechanism",
       "remaining_comparators": 4,
-      "remaining_full_text_comparators": 2,
+      "remaining_full_text_comparators": 4,
       "evaluable": false,
       "scientific_percentile": null,
       "journal_fit_percentile": null
@@ -307,7 +361,7 @@
     {
       "name": "leave_one_cluster_out:direct_topic",
       "remaining_comparators": 4,
-      "remaining_full_text_comparators": 2,
+      "remaining_full_text_comparators": 4,
       "evaluable": false,
       "scientific_percentile": null,
       "journal_fit_percentile": null
@@ -315,7 +369,7 @@
     {
       "name": "leave_one_cluster_out:journal_target",
       "remaining_comparators": 2,
-      "remaining_full_text_comparators": 1,
+      "remaining_full_text_comparators": 2,
       "evaluable": false,
       "scientific_percentile": null,
       "journal_fit_percentile": null
@@ -323,12 +377,15 @@
     {
       "name": "leave_one_cluster_out:pf_meta",
       "remaining_comparators": 3,
-      "remaining_full_text_comparators": 2,
+      "remaining_full_text_comparators": 3,
       "evaluable": false,
       "scientific_percentile": null,
       "journal_fit_percentile": null
     }
   ],
-  "recommendation": "Exploratory assessment only; do not treat this run as a formal benchmark.",
-  "quality_gate_warning": "Only 4 full_text comparators entered scoring; formal ranking requires at least 6 full_text comparators."
+  "recommendation": "Substantial revision or lower/adjacent journal tier should be considered.",
+  "quality_gate_warnings": [
+    "Target comparator count 10 not reached; this run scored 6 comparators."
+  ],
+  "quality_gate_warning": "Target comparator count 10 not reached; this run scored 6 comparators."
 }

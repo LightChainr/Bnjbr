@@ -3,7 +3,6 @@
   "target_paper_id": "P003",
   "target_comparators": 10,
   "minimum_comparators": 6,
-  "minimum_reviewer_agents": 3,
   "require_deid_gate": true,
   "minimum_formal_agreement": 0.5,
   "year_half_life": 1.5,
@@ -41,7 +40,7 @@
     "topic_fit": 0.24,
     "article_type_fit": 0.1,
     "method_route_fit": 0.18,
-    "journal_preference_fit": 0.24,
+    "journal_profile_fit": 0.24,
     "narrative_appeal": 0.12,
     "interpretation_discipline": 0.12
   },
@@ -52,5 +51,13 @@
     "fit_percentile": 0.3,
     "revision_feasibility": 0.15,
     "risk_control": 0.15
+  },
+  "retrieval_mode": "agent_led_auditable",
+  "minimum_reviewer_agents": 3,
+  "minimum_score_completeness": 1.0,
+  "journal_profile": {
+    "profile_id": "J0",
+    "real_journal_name_hidden_from_reviewers": true,
+    "description": "Anonymous target-journal profile used only for journal/profile fit scoring."
   }
 }

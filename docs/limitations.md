@@ -18,15 +18,19 @@ Even with weighting, a target manuscript scored from full text can still benefit
 
 Agent agreement can fail even under a fixed prompt. BNJBR therefore downgrades low-agreement runs instead of forcing a hard ranking.
 
-4. Blindness is text-level, not world-level
+4. Retrieval may be non-deterministic
 
-The de-identification gate tests whether identity leaks from the anonymized text alone. It does not prove that a motivated external searcher cannot recover the paper from the broader web.
+In `agent_led_auditable` mode, comparator retrieval is not guaranteed to be replayable step-for-step. Reliability therefore depends on explicit inclusion notes, audit logs, human checking, and downstream gate results.
 
-5. Retrospective evaluation is not acceptance prediction
+5. Blindness is procedural and text-level, not world-level
+
+The de-identification gate tests whether identity leaks from the anonymized text alone. It does not prove that a motivated external searcher cannot recover the paper from the broader web, and the workflow itself does not provide hard technical isolation across agents.
+
+6. Retrospective evaluation is not acceptance prediction
 
 Using already published papers can evaluate journal-tier recovery and near-journal fit recovery, but it cannot estimate real submission acceptance probabilities because rejected manuscripts are not represented.
 
-6. Domain transfer risk
+7. Domain transfer risk
 
 Dimension weights and prompt behavior may not transfer cleanly across fields, article types, or journals with very different editorial norms.
 

@@ -2,13 +2,14 @@ cff-version: 1.2.0
 title: BNJBR
 message: "If you use BNJBR, please cite the workflow release and note the exact comparator construction and evaluation protocol used."
 type: software
-version: 1.3.1
+version: 1.4.0-agentic-auditable
 license: MIT
 abstract: >-
-  BNJBR is a blinded near-journal benchmarking workflow for presubmission,
-  author-side manuscript assessment. It estimates relative scientific position,
-  journal fit, publication risk, and revision priority within a defined
-  comparator pool. It does not estimate acceptance probability.
+  BNJBR is an agent-led auditable blinded near-journal benchmarking workflow
+  for presubmission, author-side manuscript assessment. It estimates relative
+  scientific position, anonymous journal/profile fit, publication risk, and
+  revision priority within a defined comparator pool. It does not estimate
+  acceptance probability.
 authors:
   - name: BNJBR contributors
 keywords:

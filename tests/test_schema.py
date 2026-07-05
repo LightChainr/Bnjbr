@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SchemaSurfaceTests(unittest.TestCase):
-    def test_private_selection_notes_schema_matches_expected_columns(self) -> None:
-        path = ROOT / "templates" / "private_selection_notes.csv"
+    def test_admin_comparator_pool_schema_matches_expected_columns(self) -> None:
+        path = ROOT / "templates" / "admin_comparator_pool.csv"
         with path.open("r", encoding="utf-8-sig", newline="") as handle:
             reader = csv.reader(handle)
             header = next(reader)
@@ -20,14 +20,35 @@ class SchemaSurfaceTests(unittest.TestCase):
             header,
             [
                 "paper_id",
-                "journal_name",
-                "journal_if",
-                "journal_scope_summary",
-                "inclusion_rationale",
-                "first_pass_subjective_assessment",
+                "is_target",
+                "year",
+                "year_delta",
+                "journal_relation",
+                "topic_weight",
+                "type_weight",
+                "inclusion_tier",
                 "evidence_level",
                 "source_url",
                 "cluster_tags",
+                "notes",
+            ],
+        )
+
+    def test_reviewer_packet_index_schema_matches_expected_columns(self) -> None:
+        path = ROOT / "templates" / "reviewer_packet_index.csv"
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.reader(handle)
+            header = next(reader)
+        self.assertEqual(
+            header,
+            [
+                "paper_id",
+                "year_or_bucket",
+                "article_type",
+                "evidence_level",
+                "dossier_path",
+                "topic_cluster",
+                "method_cluster",
             ],
         )
 
@@ -42,6 +63,7 @@ class SchemaSurfaceTests(unittest.TestCase):
         path = ROOT / "examples" / "expected_bnjbr_metrics.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         self.assertIn("target_paper_id", payload)
+        self.assertIn("journal_profile_fit_scores", payload)
 
 
 if __name__ == "__main__":

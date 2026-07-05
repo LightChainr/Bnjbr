@@ -1,3 +1,4 @@
+CHANGELOG.md
 README.md
 SKILL.md
 docs/flowchart.md
@@ -8,6 +9,7 @@ docs/visualization.md
 examples/example_comparator_pool.csv
 examples/example_config.json
 examples/example_deid_attack_report.json
+examples/example_deid_attack_report.md
 examples/example_score_sheet.csv
 examples/expected_bnjbr_metrics.json
 examples/expected_bnjbr_report.md
@@ -18,12 +20,15 @@ prompts/agent3_deid_attack_prompt.md
 prompts/aggregator_prompt.md
 prompts/reviewer_agent_prompt.md
 rubrics/dimensions.md
-scripts/bnjbr_score.py
 scripts/bnjbr_render_portal.py
+scripts/bnjbr_score.py
 skill.json
+templates/admin_comparator_pool.csv
 templates/anonymized_dossier_template.md
 templates/comparator_pool.csv
 templates/config.json
 templates/deid_attack_report_template.json
-templates/private_selection_notes.csv
+templates/journal_profile_template.md
+templates/retrieval_decision_log.csv
+templates/reviewer_packet_index.csv
 templates/score_sheet.csv

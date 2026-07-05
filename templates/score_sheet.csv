@@ -1,1 +1,3 @@
 paper_id,dimension,agent_id,score,confidence,rank,reason,revision_implication
+P001,novelty,R1,7.0,0.80,1,Example reason,Example implication
+P002,novelty,R1,6.5,0.80,2,Example reason,Example implication

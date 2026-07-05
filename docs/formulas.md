@@ -1,40 +1,60 @@
-# BNJBR 公式说明
+# BNJBR Formulas
 
-## 1. 置信度加权维度分
+## 1. Dimension aggregation
 
-```math
-\bar{s}_{i,d}=\frac{\sum_{k=1}^{K} c_{i,d,k}s_{i,d,k}}{\sum_{k=1}^{K} c_{i,d,k}}
+For a paper `p` and dimension `d`, reviewer scores are aggregated by confidence weighting:
+
+```text
+score(p,d) = sum_i confidence(i,p,d) × raw_score(i,p,d) / sum_i confidence(i,p,d)
 ```
 
-## 2. 科学质量分
+## 2. Scientific merit score
 
-```math
-S_i^M=\sum_{d\in D_M}\alpha_d\bar{s}_{i,d},\quad \sum\alpha_d=1
+Default dimensions and weights are read from `config.json`:
+
+```text
+novelty
+significance
+method_rigor
+evidence_strength
+reproducibility
+validation_depth
+interpretation_discipline
+presentation_quality
 ```
 
-## 3. 期刊适配分
-
-```math
-S_i^F=\sum_{d\in D_F}\beta_d\bar{s}_{i,d},\quad \sum\beta_d=1
+```text
+scientific_merit(p) = weighted_sum(scientific_dimensions)
 ```
 
-## 4. 风险控制分
+## 3. Journal/profile fit score
 
-```math
-S_i^{RC}=10-\bar{s}_{i,publication\_risk}
+Fit is not scored against a revealed real journal name. It is scored against an anonymous Journal Profile J0 or, if J0 is absent, against the current comparator-pool style with an explicit uncertainty note.
+
+Default dimensions:
+
+```text
+topic_fit
+article_type_fit
+method_route_fit
+journal_profile_fit
+narrative_appeal
+interpretation_discipline
 ```
 
-## 5. 对照论文权重
-
-```math
-w_i=w_i^{year}w_i^{journal}w_i^{topic}w_i^{type}w_i^{evidence}
+```text
+journal_profile_fit_score(p) = weighted_sum(fit_dimensions)
 ```
 
-```math
-w_i^{year}=e^{-\lambda\Delta_i},\quad \lambda=\frac{\ln 2}{h}
+## 4. Comparator weights
+
+Comparator weights combine recency, journal relation, topic similarity, article-type similarity, and evidence level:
+
+```text
+w(p) = year_weight × journal_relation_weight × topic_weight × type_weight × evidence_level_weight
 ```
 
-证据层级权重默认：
+Evidence-level defaults:
 
 ```text
 full_text = 1.00
@@ -42,61 +62,47 @@ abstract_only = 0.70
 metadata_only = 0.40
 ```
 
-## 6. 目标论文加权百分位
+## 5. Weighted percentile
 
-```math
-P_t^M=100\times\frac{\sum_{i\neq t}w_i[I(S_t^M>S_i^M)+0.5I(S_t^M=S_i^M)]}{\sum_{i\neq t}w_i}
-```
-
-```math
-P_t^F=100\times\frac{\sum_{i\neq t}w_i[I(S_t^F>S_i^F)+0.5I(S_t^F=S_i^F)]}{\sum_{i\neq t}w_i}
-```
-
-## 7. Borda 排名积分
-
-```math
-b_{i,d,k}=N-r_{i,d,k}+1
-```
-
-```math
-B_{i,d}=\frac{\sum_k c_{i,d,k}b_{i,d,k}}{\sum_k c_{i,d,k}}
-```
-
-## 8. Kendall's W
-
-```math
-W_d=\frac{12\sum_{i=1}^{N}(R_{i,d}-\bar{R}_d)^2}{K^2(N^3-N)}
-```
-
-## 9. 投稿成熟度
-
-```math
-S_t^{Ready}=0.35P_t^M+0.40P_t^F+1.5S_t^{Revise}+S_t^{RC}
-```
-
-其中 `SRevise` 和 `SRC` 为 0-10 分，因此分别乘以 10 后再按 0.15 和 0.10 权重计入。
-
-## 10. 正式评估门禁
-
-正式评估要求同时满足：
+For target score `s_t` and comparator scores `s_j`:
 
 ```text
-有效已评分对照数 >= 6
-full_text 已评分对照数 >= 6
-总体一致性 >= minimum_formal_agreement
-脱敏门禁通过
+percentile = 100 × weighted_count(comparators below target) / weighted_count(all comparators)
 ```
 
-否则只能输出 exploratory assessment。
+Ties count as half.
 
-## 11. 敏感性分析
+## 6. Risk control
 
-至少支持：
+`publication_risk` is higher-is-worse. The script converts it to:
 
 ```text
-only_target_journal
-only_direct_topic
-leave-one-cluster-out:<cluster_tag>
+risk_control = 10 - publication_risk
 ```
 
-若配置或对照池中缺少 `cluster_tags`，报告必须明确写明敏感性分析受限。
+## 7. Submission readiness
+
+Default:
+
+```text
+readiness =
+  0.40 × scientific_percentile
++ 0.30 × journal_profile_fit_percentile
++ 0.15 × 10 × revision_feasibility
++ 0.15 × 10 × risk_control
+```
+
+## 8. Formal evaluation gate
+
+A run is formal only if all required gates pass:
+
+```text
+valid_comparator_count >= minimum_comparators
+full_text_scored_comparator_count >= minimum_comparators
+reviewer_agent_count >= minimum_reviewer_agents
+score_completeness >= minimum_score_completeness
+overall_agent_agreement >= minimum_formal_agreement
+deid_gate_status == passed
+```
+
+Otherwise the run is exploratory.

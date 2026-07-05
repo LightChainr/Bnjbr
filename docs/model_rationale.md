@@ -2,149 +2,94 @@
 
 ## 1. Design goal
 
-BNJBR 的模型目标不是预测接收概率，而是给出一个在近邻对照池中的相对定位，并且把这种定位的证据边界写清楚。
+BNJBR 的目标不是预测接收概率，而是把目标稿件放入一个 agent-led、人工可复核的近邻对照池中，得到相对定位，并把每一步的可靠性边界显性化。
 
-因此模型强调三件事：
+它强调三件事：
 
-1. 科学质量优先于叙事包装
-2. 证据层级差异必须显式进入模型
-3. 高分结论必须被不确定性和敏感性分析约束
+1. 科学质量优先于叙事包装；
+2. 证据层级和评分完整性必须进入门控；
+3. 高分结论必须被对照池构成、一致性和不确定性约束。
 
-## 2. Why the weights were adjusted
+## 2. Agent-led retrieval 的定位
 
-旧版权重在实践中容易让以下因素被高估：
+BNJBR 允许检索 Agent 自行探索候选论文。这个选择符合本 Skill 的实际用途：投稿前参考评估，而不是系统综述或文献计量研究。
 
-- 新颖性叙事
-- 页面呈现质量
-- 混合型稿件在方法描述上的“丰富感”
+因此，BNJBR 不把“严格复现同一检索结果”作为硬目标，而把以下内容作为可靠性来源：
 
-而以下因素容易被低估：
+- 每篇对照的纳入理由；
+- evidence level；
+- topic/type similarity；
+- cluster tags；
+- human-check notes；
+- admin metadata 与 reviewer packet 分离；
+- 脱敏、评分完整性、reviewer 数量、一致性和 full-text 覆盖门控。
 
-- 方法严谨性
-- 证据强度
-- 验证深度
-- 可复现性
+如果要把 BNJBR 用于正式论文验证，可以额外添加更严格的 retrieval log；但内部参考使用不要求 PRISMA 式检索。
 
-因此新版权重做了两类调整：
+## 3. Scientific quality 与 Journal/Profile fit 分层
 
-### Scientific merit
+完全盲法适合科学质量评分，但严格意义上无法直接评价真实目标期刊适配度。因此 BNJBR 将 fit 改写为：
 
-新版科学质量分更强调：
+```text
+Journal/Profile fit = 与匿名期刊画像 J0 的适配度
+```
 
-- `method_rigor`
-- `evidence_strength`
-- `validation_depth`
-- `reproducibility`
+J0 可以描述目标期刊近期文章类型、证据标准、方法路线和叙事风格，但不得暴露真实期刊名、影响因子、分区、出版社或用户期望。
 
-并降低：
+## 4. Evidence-level handling
 
-- `presentation_quality`
-- `novelty` 的主导性
-
-这是为了减少“故事强但证据浅”的稿件在聚合中的虚高。
-
-### Journal fit
-
-新版期刊适配更强调：
-
-- `topic_fit`
-- `method_route_fit`
-- `journal_preference_fit`
-
-弱化单纯的：
-
-- `narrative_appeal`
-- 文章表面包装
-
-## 3. Evidence-level handling
-
-这是本次最重要的模型升级之一。
-
-每篇对照论文必须显式标注：
+每篇论文必须标注：
 
 - `full_text`
 - `abstract_only`
 - `metadata_only`
 
-原因很简单：
+门控：进入评分的 `full_text` 对照少于 `minimum_comparators` 时，整轮自动降级为 exploratory。
 
-- 全文级 dossier 能支持对 `method_rigor`、`reproducibility`、`presentation_quality`、`validation_depth` 做相对完整判断
-- 摘要级 dossier 对这些维度天然信息不足
-- metadata 级 dossier 更不适合与全文目标稿件做同强度比较
-
-因此新版模型同时做两层控制：
-
-### Layer A. Formal gate
-
-若进入评分的 `full_text` 对照少于 6 篇，整轮自动降级为 `exploratory`。
-
-### Layer B. Comparator weighting
-
-在对照权重中加入 `evidence_level_weight_map`：
+默认权重：
 
 - `full_text = 1.00`
 - `abstract_only = 0.70`
 - `metadata_only = 0.40`
 
-这意味着即使摘要级或 metadata 级对照被保留在池中，它们对 percentile 的影响也会自动更弱。
+## 5. Reviewer count and score completeness
 
-## 4. Confidence is not a decoration
+正式评估默认要求：
 
-BNJBR 的 `confidence` 不是礼貌性附注，而是聚合的一部分。
+```text
+minimum_reviewer_agents = 3
+minimum_score_completeness = 1.0
+```
 
-新版 Agent 提示词要求：
+也就是说，每个 reviewer agent 应覆盖主分析中的所有 paper × required dimensions。否则输出仍可供参考，但应标记为 exploratory。
 
-- 对 `abstract_only` 论文，在 `method_rigor`、`reproducibility`、`validation_depth`、`presentation_quality` 上不得给出过高置信度
-- 对 `metadata_only` 论文，这些维度必须使用明显更保守的置信度
+## 6. Confidence is not decoration
 
-这能减少“信息缺失被误当成证据完整”的问题。
+`confidence` 参与聚合。证据层级较低的论文应给更低置信度，尤其是方法严谨性、可复现性、验证深度和呈现质量等维度。
 
-## 5. Why percentile language was softened
+## 7. Readiness score
 
-即使数学上出现 100 percentile，也不应写成“最强”或“稳收”。
+默认 readiness 权重：
 
-原因：
+```text
+0.40 × scientific percentile
+0.30 × journal/profile fit percentile
+0.15 × revision feasibility
+0.15 × risk control
+```
 
-- 对照池规模有限
-- 证据层级可能不完全一致
-- 主题簇分布可能有偏
-- Agent 判断不是确定性的
+其中 `publication_risk` 是反向维度，脚本内部转换为：
 
-因此新版把结果文字改成：
+```text
+risk_control = 10 - publication_risk
+```
 
-- `Top tier`
-- `Above all included comparators in this run`
+## 8. Why percentile language is softened
 
-而不是做跨运行、跨期刊、跨文献宇宙的强推断。
+百分位只在本次对照池内成立。即使目标稿超过所有 comparator，也只能写为：
 
-## 6. Why sensitivity analysis is mandatory
+```text
+Top tier; above all included comparators in this run
+```
 
-在这类稿件里，结论很容易受某个 comparator cluster 主导，比如：
-
-- 只和某一刊近期文献比
-- 只和肺纤维化 meta 文献比
-- 计算机制类论文过多
-- 某个高度接近的单篇论文影响过大
-
-因此新版要求：
-
-- 显示 cluster tags
-- 做 leave-one-cluster-out 分析
-
-这不是附加美化，而是为了防止 percentile 看起来过硬。
-
-## 7. Practical interpretation
-
-新版 BNJBR 应该被这样理解：
-
-- `formal_evaluation=true` 时，它是一个相对严格的近邻基准定位
-- `formal_evaluation=false` 时，它只是一轮有价值的探索性比较
-
-换句话说，BNJBR 的价值不在于给出一个漂亮数字，而在于把：
-
-- 对照是谁
-- 证据有多完整
-- 评分为什么这样
-- 结论哪里不稳
-
-全部显性化。
+不能解释为整个期刊、领域或真实投稿池中的绝对排名。

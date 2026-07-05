@@ -65,7 +65,7 @@ class BnjbrScoreTests(unittest.TestCase):
             self.fail("expected failure but command succeeded")
         return proc, out_dir
 
-    def test_example_run_is_exploratory_when_full_text_pool_is_below_threshold(self) -> None:
+    def test_example_run_is_formal_in_v140_fixture(self) -> None:
         proc, out_dir = self.run_score(
             EXAMPLES / "example_config.json",
             EXAMPLES / "example_comparator_pool.csv",
@@ -75,10 +75,10 @@ class BnjbrScoreTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0)
         metrics = json.loads((out_dir / "bnjbr_metrics.json").read_text(encoding="utf-8"))
         report = (out_dir / "bnjbr_report.md").read_text(encoding="utf-8")
-        self.assertFalse(metrics["formal_evaluation"])
-        self.assertEqual(metrics["full_text_scored_comparator_count"], 4)
-        self.assertIn("full_text comparators entered scoring", metrics["quality_gate_warning"])
-        self.assertIn("Exploratory mode; formal ranking withheld.", report)
+        self.assertTrue(metrics["formal_evaluation"])
+        self.assertEqual(metrics["full_text_scored_comparator_count"], 6)
+        self.assertEqual(metrics["retrieval_mode"], "agent_led_auditable")
+        self.assertIn("Journal/Profile Fit Position", report)
 
     def test_gate_blocks_when_no_deid_report_is_provided(self) -> None:
         proc, _ = self.run_score(
@@ -90,11 +90,11 @@ class BnjbrScoreTests(unittest.TestCase):
         )
         self.assertIn("No de-identification attack report was provided", proc.stderr)
 
-    def test_formal_evaluation_passes_when_full_text_count_reaches_minimum(self) -> None:
+    def test_formal_evaluation_becomes_exploratory_when_full_text_count_drops_below_minimum(self) -> None:
         comparator_rows = load_csv(EXAMPLES / "example_comparator_pool.csv")
         for row in comparator_rows:
             if row["paper_id"] in {"P004", "P007"}:
-                row["evidence_level"] = "full_text"
+                row["evidence_level"] = "abstract_only"
         with tempfile.TemporaryDirectory(prefix="bnjbr_case_") as tmp:
             tmpdir = Path(tmp)
             comparators = tmpdir / "comparators.csv"
@@ -106,8 +106,9 @@ class BnjbrScoreTests(unittest.TestCase):
                 EXAMPLES / "example_deid_attack_report.json",
             )
             metrics = json.loads((out_dir / "bnjbr_metrics.json").read_text(encoding="utf-8"))
-        self.assertTrue(metrics["formal_evaluation"])
-        self.assertEqual(metrics["full_text_scored_comparator_count"], 6)
+        self.assertFalse(metrics["formal_evaluation"])
+        self.assertEqual(metrics["full_text_scored_comparator_count"], 4)
+        self.assertIn("full_text comparators entered scoring", metrics["quality_gate_warning"])
 
     def test_run_becomes_exploratory_when_scored_comparators_drop_below_minimum(self) -> None:
         comparator_rows = [row for row in load_csv(EXAMPLES / "example_comparator_pool.csv") if row["paper_id"] != "P007"]
@@ -131,9 +132,6 @@ class BnjbrScoreTests(unittest.TestCase):
 
     def test_low_agreement_downgrades_formal_evaluation(self) -> None:
         comparator_rows = load_csv(EXAMPLES / "example_comparator_pool.csv")
-        for row in comparator_rows:
-            if row["paper_id"] in {"P004", "P007"}:
-                row["evidence_level"] = "full_text"
         score_rows = load_csv(EXAMPLES / "example_score_sheet.csv")
         paper_order = sorted({row["paper_id"] for row in score_rows})
         reverse_index = {paper_id: idx for idx, paper_id in enumerate(reversed(paper_order), start=1)}
@@ -159,28 +157,27 @@ class BnjbrScoreTests(unittest.TestCase):
         self.assertIn("Overall agent agreement", metrics["quality_gate_warning"])
 
     def test_output_schema_contains_expected_public_fields(self) -> None:
-        comparator_rows = load_csv(EXAMPLES / "example_comparator_pool.csv")
-        for row in comparator_rows:
-            if row["paper_id"] in {"P004", "P007"}:
-                row["evidence_level"] = "full_text"
         with tempfile.TemporaryDirectory(prefix="bnjbr_case_") as tmp:
             tmpdir = Path(tmp)
-            comparators = tmpdir / "comparators.csv"
-            write_csv(comparators, comparator_rows)
             _, out_dir = self.run_score(
                 EXAMPLES / "example_config.json",
-                comparators,
+                EXAMPLES / "example_comparator_pool.csv",
                 EXAMPLES / "example_score_sheet.csv",
                 EXAMPLES / "example_deid_attack_report.json",
             )
             metrics = json.loads((out_dir / "bnjbr_metrics.json").read_text(encoding="utf-8"))
         for field in [
             "report_schema_version",
+            "retrieval_mode",
+            "minimum_score_completeness",
+            "quality_gate_details",
+            "score_completeness",
             "target_scientific_percentile",
             "target_journal_fit_percentile",
             "target_scientific_position_label",
             "target_journal_fit_position_label",
             "comparator_pool_composition",
+            "journal_profile_fit_scores",
             "sensitivity_analyses",
             "recommendation",
         ]:
