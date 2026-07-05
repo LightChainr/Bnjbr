@@ -106,3 +106,8 @@ deid_gate_status == passed
 ```
 
 Otherwise the run is exploratory.
+
+
+## 9. Formula display in HTML
+
+The HTML inspection portal renders the active formulas directly from `config.json`, including scientific dimension weights, journal/profile fit weights, readiness weights, evidence-level weights, and formal gate thresholds. This is intended to make the scoring model transparent to human users reviewing an agent-run workflow.

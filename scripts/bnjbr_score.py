@@ -393,7 +393,7 @@ def parse_deid_reports(paths: List[Path]) -> List[Dict[str, Any]]:
     return reports
 
 
-def gate_deid_reports(reports: List[Dict[str, Any]], require_gate: bool, target: str) -> Tuple[str, List[str]]:
+def gate_deid_reports(reports: List[Dict[str, Any]], require_gate: bool, target: str, identification_confidence_threshold: float = 0.70) -> Tuple[str, List[str]]:
     issues: List[str] = []
     if require_gate and not reports:
         issues.append("No de-identification attack report was provided.")
@@ -405,12 +405,27 @@ def gate_deid_reports(reports: List[Dict[str, Any]], require_gate: bool, target:
         risk = str(report.get("re_identification_risk", "")).strip().title()
         gate = str(report.get("gate_decision", "")).strip()
         path = report.get("path", "<report>")
+        attack_scope = str(report.get("attack_scope", "")).strip()
+        external_tools_prohibited = report.get("external_tool_use_prohibited", False)
+        text_only_rule = report.get("text_only_blind_rule", False)
+        identified_review_paper = as_bool(report.get("identified_review_paper", False))
+        identification_confidence = as_float(report.get("identification_confidence", 0.0), 0.0)
+        if attack_scope != "no_tool_text_only":
+            issues.append(f"{path}: attack_scope must be 'no_tool_text_only' for the primary de-identification gate.")
+        if not as_bool(external_tools_prohibited):
+            issues.append(f"{path}: external_tool_use_prohibited must be true for the primary de-identification gate.")
+        if not as_bool(text_only_rule):
+            issues.append(f"{path}: text_only_blind_rule must be true for the primary de-identification gate.")
         if risk not in {"Low", "Medium", "High"}:
             issues.append(f"{path}: invalid or missing re_identification_risk.")
         if gate not in {"Pass", "Re-anonymize before scoring"}:
             issues.append(f"{path}: invalid or missing gate_decision.")
+        if identified_review_paper:
+            issues.append(f"{path}: attack agent identified the review-use paper from text alone; re-anonymization is required.")
+        if identification_confidence >= identification_confidence_threshold:
+            issues.append(f"{path}: text-only identification confidence {identification_confidence:.2f} exceeds threshold {identification_confidence_threshold:.2f}; re-anonymization is required.")
         if risk == "High":
-            issues.append(f"{path}: high re-identification risk.")
+            issues.append(f"{path}: high text-only re-identification risk.")
         if gate == "Re-anonymize before scoring":
             issues.append(f"{path}: gate decision requires re-anonymization.")
     if issues:
@@ -561,7 +576,8 @@ def main() -> None:
 
     require_deid_gate = as_bool(config.get("require_deid_gate", True))
     deid_reports = parse_deid_reports(args.deid_report)
-    deid_status, deid_issues = gate_deid_reports(deid_reports, require_deid_gate, target)
+    deid_identification_confidence_threshold = float(config.get("deid_identification_confidence_threshold", 0.70))
+    deid_status, deid_issues = gate_deid_reports(deid_reports, require_deid_gate, target, deid_identification_confidence_threshold)
     if deid_status == "blocked":
         raise ValueError("BNJBR gate blocked before scoring: " + " | ".join(deid_issues))
 
@@ -677,8 +693,22 @@ def main() -> None:
         "minimum_score_completeness": min_score_completeness,
     }
 
+    scoring_formulas = {
+        "dimension_aggregation": "score(p,d)=sum_i confidence(i,p,d)*raw_score(i,p,d)/sum_i confidence(i,p,d)",
+        "scientific_merit_score": "weighted_sum(scientific_dimensions)",
+        "journal_profile_fit_score": "weighted_sum(fit_dimensions)",
+        "comparator_weight": "year_weight * journal_relation_weight * topic_weight * type_weight * evidence_level_weight",
+        "weighted_percentile": "100 * weighted_count(comparators below target; ties=0.5) / weighted_count(all comparators)",
+        "risk_control": f"10 - {risk_dim}",
+        "submission_readiness": "0.40*scientific_percentile + 0.30*journal_profile_fit_percentile + 0.15*10*revision_feasibility + 0.15*10*risk_control",
+        "scientific_dimensions": sci_w,
+        "fit_dimensions": fit_w,
+        "readiness_weights": readiness_w,
+        "evidence_level_weight_map": config.get("evidence_level_weight_map", {}),
+    }
+
     metrics = {
-        "report_schema_version": "1.3.0",
+        "report_schema_version": "1.4.2",
         "target_paper_id": target,
         "retrieval_mode": config.get("retrieval_mode", "agent_led_auditable"),
         "retrieval_reproducibility_note": "Comparator retrieval may be agent-led and non-deterministic; reliability is assessed through transparent inclusion notes, evidence levels, gate checks, and human inspection rather than strict search reproducibility.",
@@ -687,7 +717,9 @@ def main() -> None:
         "minimum_reviewer_agents": min_reviewer_agents,
         "minimum_formal_agreement": min_agreement,
         "minimum_score_completeness": min_score_completeness,
+        "deid_identification_confidence_threshold": deid_identification_confidence_threshold,
         "evidence_level_weight_map": config.get("evidence_level_weight_map", {}),
+        "scoring_formulas": scoring_formulas,
         "selected_inclusion_tiers": selected_tiers,
         "valid_comparator_count": len(scored_weights),
         "full_text_scored_comparator_count": len(full_text_scored_weights),
@@ -777,6 +809,7 @@ def main() -> None:
 - Score completeness: {completeness_info['completeness']:.2%}
 - Formal evaluation allowed: {formal_evaluation}
 - De-identification gate: {deid_status}
+- Text-only identification confidence threshold: {deid_identification_confidence_threshold:.2f}
 
 Gate details:
 {chr(10).join(gate_lines)}

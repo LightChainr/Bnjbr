@@ -1,3 +1,3 @@
-paper_id,is_target,year,year_delta,journal_relation,topic_weight,type_weight,inclusion_tier,evidence_level,source_url,cluster_tags,notes
-P001,false,2026,0,target,0.90,1.00,primary,full_text,https://example.org/article-1,journal_target;direct_topic,Agent-selected near comparator; admin-only source URL
-P002,true,2026,0,target,1.00,1.00,target,full_text,file:///private/target_manuscript,target_manuscript,Target manuscript; never expose is_target/source_url/notes to reviewer agents
+paper_id,is_target,year,year_delta,journal_relation,topic_weight,type_weight,inclusion_tier,evidence_level,source_url,cluster_tags,similarity_to_target,high_similarity_flag,similarity_basis,notes
+P001,false,2026,0,target,0.90,1.00,primary,full_text,https://example.org/article-1,journal_target;direct_topic,0.86,highly_similar,Similar topic and method but distinct dataset,Agent-selected near comparator; admin-only source URL
+P002,true,2026,0,target,1.00,1.00,target,full_text,file:///private/target_manuscript,target_manuscript,1.00,review_use_target,Target manuscript itself,Target manuscript; never expose is_target/source_url/notes to reviewer agents

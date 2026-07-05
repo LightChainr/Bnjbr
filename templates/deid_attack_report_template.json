@@ -1,11 +1,16 @@
 {
   "paper_id": "P000",
   "reviewer_agent_id": "A1",
+  "attack_scope": "no_tool_text_only",
+  "external_tool_use_prohibited": true,
   "text_only_blind_rule": true,
   "potential_identifying_clues": [
     "No direct identity disclosures remain."
   ],
   "guessability_assessment": "Low-confidence topical guessing only; no reliable text-only re-identification.",
+  "identified_review_paper": false,
+  "identification_confidence": 0.0,
+  "most_likely_identity_text_only": "",
   "re_identification_risk": "Low",
   "required_anonymization_revisions": [],
   "gate_decision": "Pass"

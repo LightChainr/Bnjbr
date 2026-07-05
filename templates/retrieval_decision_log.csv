@@ -1,3 +1,3 @@
-candidate_id,query_or_source,agent_search_step,screening_decision,reason,evidence_level,source_url,human_checked
-C001,target journal recent articles,Agent searched recent target-journal papers,include,Close topic and article type,full_text,https://example.org/article-1,false
-C002,adjacent journal recent articles,Agent expanded to adjacent journal,sensitivity_only,Topic close but article type differs,abstract_only,https://example.org/article-2,false
+candidate_id,query_or_source,agent_search_step,screening_decision,reason,evidence_level,source_url,similarity_to_target,high_similarity_flag,similarity_basis,human_checked
+C001,target journal recent articles,Agent searched recent target-journal papers,include,Close topic and article type,full_text,https://example.org/article-1,0.86,highly_similar,Similar question and method but distinct cohort,false
+C002,adjacent journal recent articles,Agent expanded to adjacent journal,sensitivity_only,Topic close but article type differs,abstract_only,https://example.org/article-2,0.55,none,Related background but not a close benchmark,false

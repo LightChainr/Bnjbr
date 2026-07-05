@@ -2,7 +2,7 @@ cff-version: 1.2.0
 title: BNJBR
 message: "If you use BNJBR, please cite the workflow release and note the exact comparator construction and evaluation protocol used."
 type: software
-version: 1.4.0-agentic-auditable
+version: 1.4.2-similarity-novelty-formulas
 license: MIT
 abstract: >-
   BNJBR is an agent-led auditable blinded near-journal benchmarking workflow

@@ -10,12 +10,28 @@ BNJBR **不预测真实接收概率**，也不替代同行评审。它的主要�
 
 - 每一步输入/输出透明；
 - 每篇对照有纳入理由；
+- 检索 Agent 必须标记是否存在高度雷同、近重复、同数据/同队列或同方法管线论文；
 - 证据层级明确标注；
 - admin metadata 与 reviewer packet 分离；
 - 脱敏、评分完整性、reviewer 数量、一致性和 full-text 覆盖有门控；
 - 人类使用者可以检查每一步是否可靠。
 
 换句话说，BNJBR 是一个**可审计的参考评估流程**，不是一个严格文献计量检索系统。
+
+
+## 脱敏攻击门控的精确定义
+
+BNJBR 的脱敏检查重点是 **no-tool text-only attack**：攻击 Agent 只阅读脱敏后的评审用文本，不使用任何外部工具、搜索引擎、文献数据库、代码仓库、URL、DOI 查询或原始文件。
+
+它要判断的是：
+
+> 在不依赖外部检索的前提下，脱敏文本本身会不会暴露我们的评审用论文？
+
+因此：
+
+- 如果匿名文本里仍有作者、机构、DOI、注册号、代码仓库、数据 accession、独特项目名等直接线索，或攻击 Agent 能在无工具条件下识别出评审用论文，应判为失败并打回重新脱敏。
+- 如果只有“这个主题可以通过搜索找到类似论文”的可能性，不单独构成本门控失败。
+- 搜索辅助重识别可以作为额外敏感性分析，但不是主流程脱敏 gate。
 
 ## 目录结构
 
@@ -28,8 +44,9 @@ templates/config.json                     默认配置
 templates/admin_comparator_pool.csv       主控者使用的对照池模板，不给 reviewer
 templates/reviewer_packet_index.csv       reviewer 可见 packet 索引模板
 templates/comparator_pool.csv             兼容旧脚本的 admin 对照池模板
-templates/retrieval_decision_log.csv      可选检索/筛选透明度记录
+templates/retrieval_decision_log.csv      可选检索/筛选透明度记录，含高度雷同论文标记
 templates/score_sheet.csv                 评分表模板
+templates/novelty_assessment.csv         Reviewer 创新性判断模板
 templates/anonymized_dossier_template.md  匿名评审文本模板
 templates/journal_profile_template.md     匿名期刊画像模板
 templates/deid_attack_report_template.json 脱敏攻击报告 JSON 模板

@@ -1,0 +1,3 @@
+paper_id,agent_id,novelty_category,novelty_strengths,novelty_limitations,closest_comparator_logic,confidence
+P001,R1,moderate_increment,Adds a clearer validation route,Similar problem framing to close comparators,slightly stronger than several current-pool comparators,0.80
+P002,R1,substantial_increment,Combines a distinct dataset and validation strategy,Mechanistic novelty may still be limited,stronger than closest comparator on validation depth,0.78

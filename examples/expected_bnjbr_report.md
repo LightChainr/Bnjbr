@@ -12,6 +12,7 @@
 - Score completeness: 100.00%
 - Formal evaluation allowed: True
 - De-identification gate: passed
+- Text-only identification confidence threshold: 0.70
 
 Gate details:
 - enough_comparators: True

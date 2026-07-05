@@ -64,13 +64,38 @@ metadata_only
 - publication_risk：分数越高，发表风险越高；rank 按低风险更好排序
 - revision_feasibility：分数越高，越容易通过修改补足
 
-## 输出格式
+## 输出格式 1：score sheet CSV，必填
 
 每个维度输出 CSV：
 
 ```csv
 paper_id,dimension,agent_id,score,confidence,rank,reason,revision_implication
 ```
+
+## 输出格式 2：novelty assessment CSV，必填
+
+除 `novelty` 数值评分外，每个评分 Agent 还必须对每篇论文单独给出创新性判断，供人类检查。
+
+```csv
+paper_id,agent_id,novelty_category,novelty_strengths,novelty_limitations,closest_comparator_logic,confidence
+```
+
+`novelty_category` 只能使用：
+
+```text
+breakthrough
+substantial_increment
+moderate_increment
+minor_increment
+unclear_or_insufficient_information
+```
+
+要求：
+
+- `novelty_strengths` 写清楚新在哪里；
+- `novelty_limitations` 写清楚创新性为何可能有限；
+- `closest_comparator_logic` 写明它相对当前盲法对照池像是“明显更强 / 稍强 / 类似 / 更弱 / 信息不足”；
+- 不得猜论文身份，不得使用外部知识检索。
 
 ## 评分要求
 
@@ -79,11 +104,13 @@ paper_id,dimension,agent_id,score,confidence,rank,reason,revision_implication
 3. rank 是该维度内所有论文的相对名次，1 为最好；`publication_risk` 的 rank 按低风险更好排序。
 4. reason 不超过 60 字。
 5. revision_implication 不超过 60 字。
-6. 不得猜测论文身份。
-7. 不得输出接收概率。
-8. 每一批都必须完整覆盖该批次所含全部维度和全部论文后再停止。
-9. 若 `Evidence level=abstract_only`，对 `method_rigor`、`reproducibility`、`validation_depth`、`presentation_quality` 的 confidence 一般不应高于 `0.70`。
-10. 若 `Evidence level=metadata_only`，对这些维度的 confidence 一般不应高于 `0.45`，并应明确说明“信息不足”。
-11. 对证据层级较低的论文，不要因为信息缺失而机械给 0 分；但也不得把缺失细节默认当成“做得很好”。
+6. 对 `novelty` 维度，reason 必须直接说明创新性判断依据，而不是泛泛评价。
+7. 不得猜测论文身份。
+8. 不得输出接收概率。
+9. 每一批都必须完整覆盖该批次所含全部维度和全部论文后再停止。
+10. 必须额外输出 novelty assessment CSV，逐篇说明创新性如何。
+11. 若 `Evidence level=abstract_only`，对 `method_rigor`、`reproducibility`、`validation_depth`、`presentation_quality` 的 confidence 一般不应高于 `0.70`。
+12. 若 `Evidence level=metadata_only`，对这些维度的 confidence 一般不应高于 `0.45`，并应明确说明“信息不足”。
+13. 对证据层级较低的论文，不要因为信息缺失而机械给 0 分；但也不得把缺失细节默认当成“做得很好”。
 
 注意：你是阅后即抛工具。任务结束后不得保留任何上下文。

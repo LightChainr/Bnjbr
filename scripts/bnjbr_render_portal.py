@@ -75,7 +75,7 @@ STRINGS = {
         "setup": "Step 0：运行设置",
         "comparators": "Step 1：对照池与检索透明度",
         "dossiers": "Step 2：匿名 Dossier",
-        "deid": "Step 3：脱敏攻击测试",
+        "deid": "Step 3：No-tool text-only 脱敏攻击测试",
         "scores": "Step 4：评分覆盖与 Reviewer 输出",
         "aggregate": "Step 5：聚合结果",
         "artifacts": "本地文件",
@@ -96,7 +96,7 @@ STRINGS = {
         "setup": "Step 0: Run setup",
         "comparators": "Step 1: Comparator pool and retrieval transparency",
         "dossiers": "Step 2: Anonymized dossiers",
-        "deid": "Step 3: De-identification attack test",
+        "deid": "Step 3: No-tool text-only de-identification attack",
         "scores": "Step 4: Score coverage and reviewer outputs",
         "aggregate": "Step 5: Aggregated output",
         "artifacts": "Local artifacts",
@@ -181,7 +181,7 @@ def section(title: str, body: str) -> str:
 def render_comparator_table(rows: List[Dict[str, str]], scored_weights: Dict[str, Any], target: str) -> str:
     if not rows:
         return '<p class="muted">No comparator_pool.csv found.</p>'
-    out = ["<table><thead><tr><th>paper_id</th><th>role</th><th>journal_relation</th><th>tier</th><th>evidence</th><th>topic_weight</th><th>scored</th><th>notes</th></tr></thead><tbody>"]
+    out = ["<table><thead><tr><th>paper_id</th><th>role</th><th>journal_relation</th><th>tier</th><th>evidence</th><th>topic_weight</th><th>similarity</th><th>similarity flag</th><th>scored</th><th>notes</th></tr></thead><tbody>"]
     for r in rows:
         paper = r.get("paper_id", "")
         role = "target" if paper == target or str(r.get("is_target", "")).lower() == "true" else "comparator"
@@ -194,6 +194,8 @@ def render_comparator_table(rows: List[Dict[str, str]], scored_weights: Dict[str
             f"<td>{esc(r.get('inclusion_tier',''))}</td>"
             f"<td>{esc(r.get('evidence_level',''))}</td>"
             f"<td>{esc(r.get('topic_weight',''))}</td>"
+            f"<td>{esc(r.get('similarity_to_target',''))}</td>"
+            f"<td>{esc(r.get('high_similarity_flag',''))}</td>"
             f"<td>{esc(scored)}</td>"
             f"<td>{esc(r.get('notes',''))}</td>"
             "</tr>"
@@ -227,6 +229,101 @@ def render_score_summary(rows: List[Dict[str, str]], metrics: Dict[str, Any]) ->
     return "\n".join(body)
 
 
+
+
+def render_formula_panel(config: Dict[str, Any], metrics: Dict[str, Any]) -> str:
+    formulas = metrics.get("scoring_formulas", {})
+    sci = config.get("scientific_dimensions", formulas.get("scientific_dimensions", {}))
+    fit = config.get("fit_dimensions", formulas.get("fit_dimensions", {}))
+    readiness = config.get("readiness_weights", formulas.get("readiness_weights", {}))
+    evidence = config.get("evidence_level_weight_map", formulas.get("evidence_level_weight_map", {}))
+
+    def weighted_expr(name: str, weights: Dict[str, Any]) -> str:
+        if not weights:
+            return f"{name} = NA"
+        parts = []
+        for dim, weight in weights.items():
+            try:
+                w = float(weight)
+                parts.append(f"{w:.2f}×{dim}")
+            except Exception:
+                parts.append(f"{weight}×{dim}")
+        return f"{name} = " + " + ".join(parts)
+
+    readiness_expr = weighted_expr("readiness", {
+        "scientific_percentile": readiness.get("scientific_percentile", 0.40),
+        "journal_profile_fit_percentile": readiness.get("fit_percentile", 0.30),
+        "10×revision_feasibility": readiness.get("revision_feasibility", 0.15),
+        "10×risk_control": readiness.get("risk_control", 0.15),
+    })
+    lines = [
+        "score(p,d)=Σ confidence_i×raw_score_i / Σ confidence_i",
+        weighted_expr("scientific_merit", sci),
+        weighted_expr("journal_profile_fit", fit),
+        "comparator_weight = year_weight × journal_relation_weight × topic_weight × type_weight × evidence_level_weight",
+        "weighted_percentile = 100 × weighted_count(comparators below target; ties=0.5) / weighted_count(all comparators)",
+        "risk_control = 10 − publication_risk",
+        readiness_expr,
+        "formal_evaluation = comparator gate ∧ full-text gate ∧ reviewer-count gate ∧ score-completeness gate ∧ agreement gate ∧ deid gate",
+    ]
+    evidence_html = ""
+    if evidence:
+        evidence_html = "<h3>Evidence-level weights</h3><table><thead><tr><th>Evidence level</th><th>Weight</th></tr></thead><tbody>" + "".join(
+            f"<tr><td>{esc(k)}</td><td>{esc(v)}</td></tr>" for k, v in evidence.items()
+        ) + "</tbody></table>"
+    return "<pre>" + esc("\n".join(lines)) + "</pre>" + evidence_html
+
+
+def render_retrieval_similarity(rows: List[Dict[str, str]]) -> str:
+    if not rows:
+        return '<p class="muted">No retrieval decision log found.</p>'
+    flagged = [r for r in rows if str(r.get("high_similarity_flag", "none")).strip().lower() not in {"", "none", "no"}]
+    summary = f"<p>High-similarity / near-duplicate flags: <strong>{len(flagged)}</strong> of {len(rows)} candidates.</p>"
+    out = [summary, "<table><thead><tr><th>candidate_id</th><th>decision</th><th>similarity</th><th>flag</th><th>basis</th><th>human_checked</th></tr></thead><tbody>"]
+    for r in rows:
+        flag = r.get("high_similarity_flag", "")
+        state = "warn" if str(flag).strip().lower() not in {"", "none", "no"} else "good"
+        out.append(
+            "<tr>"
+            f"<td class='mono'>{esc(r.get('candidate_id',''))}</td>"
+            f"<td>{esc(r.get('screening_decision',''))}</td>"
+            f"<td>{esc(r.get('similarity_to_target',''))}</td>"
+            f"<td>{badge(flag or 'none', state)}</td>"
+            f"<td>{esc(r.get('similarity_basis',''))}</td>"
+            f"<td>{esc(r.get('human_checked',''))}</td>"
+            "</tr>"
+        )
+    out.append("</tbody></table>")
+    return "\n".join(out)
+
+
+def render_novelty_assessments(paths: List[Path], run_dir: Path) -> str:
+    rows: List[Dict[str, str]] = []
+    for path in paths:
+        for row in read_csv(path):
+            row["_source"] = rel_link(run_dir, path)
+            rows.append(row)
+    if not rows:
+        return '<p class="muted">No novelty assessment CSV found. Reviewer agents should provide this as a human-inspection artifact.</p>'
+    out = ["<table><thead><tr><th>paper_id</th><th>agent</th><th>category</th><th>strengths</th><th>limitations</th><th>comparator logic</th><th>confidence</th></tr></thead><tbody>"]
+    for r in rows[:200]:
+        out.append(
+            "<tr>"
+            f"<td class='mono'>{esc(r.get('paper_id',''))}</td>"
+            f"<td class='mono'>{esc(r.get('agent_id',''))}</td>"
+            f"<td>{esc(r.get('novelty_category',''))}</td>"
+            f"<td>{esc(r.get('novelty_strengths',''))}</td>"
+            f"<td>{esc(r.get('novelty_limitations',''))}</td>"
+            f"<td>{esc(r.get('closest_comparator_logic',''))}</td>"
+            f"<td>{esc(r.get('confidence',''))}</td>"
+            "</tr>"
+        )
+    out.append("</tbody></table>")
+    if len(rows) > 200:
+        out.append(f"<p class='muted'>Showing first 200 of {len(rows)} novelty rows.</p>")
+    return "\n".join(out)
+
+
 def render_deid_reports(run_dir: Path, reports: List[Path], s: Dict[str, str]) -> str:
     if not reports:
         return '<p class="muted">No de-identification reports found.</p>'
@@ -248,14 +345,32 @@ def build_html(run_dir: Path, lang: str) -> str:
     reports_dir = run_dir / "reports"
     metrics = read_json(reports_dir / "bnjbr_metrics.json")
     config = read_json(run_dir / "config.json") or read_json(run_dir / "examples" / "example_config.json")
-    comp_path = run_dir / "comparator_pool.csv"
-    score_path = run_dir / "score_sheet.csv"
-    if not comp_path.exists() and (run_dir / "examples" / "example_comparator_pool.csv").exists():
-        comp_path = run_dir / "examples" / "example_comparator_pool.csv"
-    if not score_path.exists() and (run_dir / "examples" / "example_score_sheet.csv").exists():
-        score_path = run_dir / "examples" / "example_score_sheet.csv"
+    def first_existing(*candidates: Path) -> Path:
+        for candidate in candidates:
+            if candidate.exists():
+                return candidate
+        return candidates[0]
+
+    comp_path = first_existing(
+        run_dir / "comparator_pool.csv",
+        run_dir / "admin_comparator_pool.csv",
+        run_dir / "example_comparator_pool.csv",
+        run_dir / "examples" / "example_comparator_pool.csv",
+    )
+    score_path = first_existing(
+        run_dir / "score_sheet.csv",
+        run_dir / "example_score_sheet.csv",
+        run_dir / "examples" / "example_score_sheet.csv",
+    )
+    retrieval_log_path = first_existing(
+        run_dir / "retrieval_decision_log.csv",
+        run_dir / "example_retrieval_decision_log.csv",
+        run_dir / "examples" / "example_retrieval_decision_log.csv",
+    )
     comp_rows = read_csv(comp_path)
     score_rows = read_csv(score_path)
+    retrieval_rows = read_csv(retrieval_log_path)
+    novelty_paths = sorted(run_dir.glob("**/*novelty*assessment*.csv"))
     target = metrics.get("target_paper_id", config.get("target_paper_id", "NA"))
     deid_reports = sorted(run_dir.glob("**/*deid*report*.json"))
     dossier_files = sorted(run_dir.glob("**/*dossier*.md"))
@@ -287,7 +402,7 @@ def build_html(run_dir: Path, lang: str) -> str:
         ) + "</tbody></table>"
 
     artifact_files = [
-        run_dir / "README.md", run_dir / "config.json", comp_path, score_path,
+        run_dir / "README.md", run_dir / "config.json", comp_path, retrieval_log_path, score_path,
         reports_dir / "bnjbr_report.md", reports_dir / "bnjbr_metrics.json",
     ]
 
@@ -296,11 +411,12 @@ def build_html(run_dir: Path, lang: str) -> str:
         f"<title>{esc(s['title'])}</title><style>{STYLE}</style></head><body><div class='shell'>",
         f"<header class='header'><div class='eyebrow'>BNJBR · Blinded Near-Journal Benchmarking Review</div><h1>{esc(s['title'])}</h1><p class='muted'>{esc(s['subtitle'])}</p><p>{formal_badge} {deid_badge}</p></header>",
         section(s["summary"], cards + warning_html + gate_html + f"<p class='muted'>{esc(s['retrieval_note'])}</p>"),
-        section(s["setup"], file_status_table(run_dir, [run_dir / "config.json", run_dir / "README.md"], s) + "<pre>" + esc(json.dumps({k: config.get(k) for k in ["target_comparators", "minimum_comparators", "minimum_reviewer_agents", "retrieval_mode"] if k in config}, ensure_ascii=False, indent=2)) + "</pre>"),
-        section(s["comparators"], file_links(run_dir, [comp_path]) + render_comparator_table(comp_rows, metrics.get("scored_comparator_weights", {}), str(target))),
+        section(s["setup"], file_status_table(run_dir, [run_dir / "config.json", run_dir / "README.md"], s) + "<pre>" + esc(json.dumps({k: config.get(k) for k in ["target_comparators", "minimum_comparators", "minimum_reviewer_agents", "retrieval_mode", "deid_identification_confidence_threshold"] if k in config}, ensure_ascii=False, indent=2)) + "</pre>"),
+        section("Scoring formulas / 评分公式", render_formula_panel(config, metrics)),
+        section(s["comparators"], file_links(run_dir, [comp_path, retrieval_log_path]) + render_comparator_table(comp_rows, metrics.get("scored_comparator_weights", {}), str(target)) + "<h3>High-similarity retrieval check</h3>" + render_retrieval_similarity(retrieval_rows)),
         section(s["dossiers"], file_links(run_dir, dossier_files)),
         section(s["deid"], render_deid_reports(run_dir, deid_reports, s)),
-        section(s["scores"], file_links(run_dir, [score_path] + reviewer_files) + render_score_summary(score_rows, metrics)),
+        section(s["scores"], file_links(run_dir, [score_path] + reviewer_files + novelty_paths) + render_score_summary(score_rows, metrics) + "<h3>Novelty assessments</h3>" + render_novelty_assessments(novelty_paths, run_dir)),
         section(s["aggregate"], file_links(run_dir, [reports_dir / "bnjbr_report.md", reports_dir / "bnjbr_metrics.json"]) + f"<h3>Recommendation</h3><p>{esc(metrics.get('recommendation', 'NA'))}</p>"),
         section(s["artifacts"], file_status_table(run_dir, artifact_files, s)),
         f"<div class='footer'>{esc(s['footer'])}: <span class='mono'>{esc(str(run_dir))}</span></div>",

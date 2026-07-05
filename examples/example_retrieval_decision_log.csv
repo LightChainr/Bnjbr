@@ -1,0 +1,7 @@
+candidate_id,query_or_source,agent_search_step,screening_decision,reason,evidence_level,source_url,similarity_to_target,high_similarity_flag,similarity_basis,human_checked
+C001,agent-led recent near-journal retrieval,screened candidate comparator,include,,full_text,https://example.org/p001,0.92,highly_similar,Direct topic and method-route similarity; human check recommended,false
+C002,agent-led recent near-journal retrieval,screened candidate comparator,include,,full_text,https://example.org/p002,0.88,highly_similar,Direct topic and method-route similarity; human check recommended,false
+C004,agent-led recent near-journal retrieval,screened candidate comparator,include,toy example full-text dossier available,full_text,https://example.org/p004,0.80,none,Related comparator but no obvious near-duplicate signal,false
+C005,agent-led recent near-journal retrieval,screened candidate comparator,include,,full_text,https://example.org/p005,0.76,none,Related comparator but no obvious near-duplicate signal,false
+C006,agent-led recent near-journal retrieval,screened candidate comparator,include,,full_text,https://example.org/p006,0.84,none,Related comparator but no obvious near-duplicate signal,false
+C007,agent-led recent near-journal retrieval,screened candidate comparator,include,toy example full-text dossier available,full_text,https://example.org/p007,0.62,none,Related comparator but no obvious near-duplicate signal,false

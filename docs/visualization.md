@@ -36,6 +36,9 @@ The renderer must:
 - never make a result look more formal than `bnjbr_metrics.json` says;
 - show `formal_evaluation=false` visibly;
 - render quality gate warnings;
+- display scoring formulas and active weights from `config.json` / `bnjbr_metrics.json`;
+- display high-similarity retrieval flags when `retrieval_decision_log.csv` is present;
+- display reviewer novelty assessment artifacts when present;
 - remain useful when optional files are missing.
 
 ## 4. Standard input artifacts
@@ -59,6 +62,7 @@ reviewer_packet_index.csv
 anonymized_dossier_*.md
 deid_attack_report_*.json
 reviewer_scores/*.csv
+*novelty*assessment*.csv
 ```
 
 ## 5. Interpretation rule

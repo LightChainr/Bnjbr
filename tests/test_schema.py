@@ -30,6 +30,9 @@ class SchemaSurfaceTests(unittest.TestCase):
                 "evidence_level",
                 "source_url",
                 "cluster_tags",
+                "similarity_to_target",
+                "high_similarity_flag",
+                "similarity_basis",
                 "notes",
             ],
         )

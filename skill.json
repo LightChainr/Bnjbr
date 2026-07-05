@@ -1,10 +1,10 @@
 {
   "name": "bnjbr",
   "display_name": "BNJBR：盲法近刊基准评审法",
-  "version": "1.4.0-agentic-auditable",
+  "version": "1.4.2-similarity-novelty-formulas",
   "entrypoint": "SKILL.md",
   "language": "zh-CN",
-  "description": "Agent-led auditable blinded near-journal benchmarking review for relative manuscript quality, anonymous journal/profile fit, publication risk, and revision-priority assessment. It does not predict acceptance probability.",
+  "description": "Agent-led auditable blinded near-journal benchmarking review with high-similarity retrieval checks, no-tool text-only de-identification gate, explicit reviewer novelty assessments, transparent formulas, and relative journal/profile-fit guidance without predicting acceptance probability.",
   "requires": {
     "python": ">=3.9",
     "external_dependencies": []
@@ -13,6 +13,7 @@
     "CHANGELOG.md",
     "README.md",
     "SKILL.md",
+    "docs/deidentification_gate.md",
     "docs/flowchart.md",
     "docs/formulas.md",
     "docs/model_rationale.md",
@@ -22,6 +23,8 @@
     "examples/example_config.json",
     "examples/example_deid_attack_report.json",
     "examples/example_deid_attack_report.md",
+    "examples/example_novelty_assessment.csv",
+    "examples/example_retrieval_decision_log.csv",
     "examples/example_score_sheet.csv",
     "examples/expected_bnjbr_metrics.json",
     "examples/expected_bnjbr_report.md",
@@ -41,6 +44,7 @@
     "templates/config.json",
     "templates/deid_attack_report_template.json",
     "templates/journal_profile_template.md",
+    "templates/novelty_assessment.csv",
     "templates/retrieval_decision_log.csv",
     "templates/reviewer_packet_index.csv",
     "templates/score_sheet.csv"

@@ -6,7 +6,7 @@ flowchart TD
   B --> C[Admin comparator pool]
   C --> D[Randomly assign blinded paper IDs]
   D --> E[Step 2: Dossier extraction and de-identification]
-  E --> F[Step 3: Text-only de-identification attack gate]
+  E --> F[Step 3: No-tool text-only de-identification attack gate]
   F -->|High risk| E
   F -->|Pass| G[Build reviewer packet]
   G --> H[Blind scientific quality scoring]

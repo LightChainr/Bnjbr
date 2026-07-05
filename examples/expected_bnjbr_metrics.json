@@ -1,5 +1,5 @@
 {
-  "report_schema_version": "1.3.0",
+  "report_schema_version": "1.4.2",
   "target_paper_id": "P003",
   "retrieval_mode": "agent_led_auditable",
   "retrieval_reproducibility_note": "Comparator retrieval may be agent-led and non-deterministic; reliability is assessed through transparent inclusion notes, evidence levels, gate checks, and human inspection rather than strict search reproducibility.",
@@ -8,10 +8,49 @@
   "minimum_reviewer_agents": 3,
   "minimum_formal_agreement": 0.5,
   "minimum_score_completeness": 1.0,
+  "deid_identification_confidence_threshold": 0.7,
   "evidence_level_weight_map": {
     "full_text": 1.0,
     "abstract_only": 0.7,
     "metadata_only": 0.4
+  },
+  "scoring_formulas": {
+    "dimension_aggregation": "score(p,d)=sum_i confidence(i,p,d)*raw_score(i,p,d)/sum_i confidence(i,p,d)",
+    "scientific_merit_score": "weighted_sum(scientific_dimensions)",
+    "journal_profile_fit_score": "weighted_sum(fit_dimensions)",
+    "comparator_weight": "year_weight * journal_relation_weight * topic_weight * type_weight * evidence_level_weight",
+    "weighted_percentile": "100 * weighted_count(comparators below target; ties=0.5) / weighted_count(all comparators)",
+    "risk_control": "10 - publication_risk",
+    "submission_readiness": "0.40*scientific_percentile + 0.30*journal_profile_fit_percentile + 0.15*10*revision_feasibility + 0.15*10*risk_control",
+    "scientific_dimensions": {
+      "novelty": 0.1,
+      "significance": 0.14,
+      "method_rigor": 0.22,
+      "evidence_strength": 0.2,
+      "reproducibility": 0.12,
+      "validation_depth": 0.12,
+      "interpretation_discipline": 0.06,
+      "presentation_quality": 0.04
+    },
+    "fit_dimensions": {
+      "topic_fit": 0.24,
+      "article_type_fit": 0.1,
+      "method_route_fit": 0.18,
+      "journal_profile_fit": 0.24,
+      "narrative_appeal": 0.12,
+      "interpretation_discipline": 0.12
+    },
+    "readiness_weights": {
+      "scientific_percentile": 0.4,
+      "fit_percentile": 0.3,
+      "revision_feasibility": 0.15,
+      "risk_control": 0.15
+    },
+    "evidence_level_weight_map": {
+      "full_text": 1.0,
+      "abstract_only": 0.7,
+      "metadata_only": 0.4
+    }
   },
   "selected_inclusion_tiers": [
     "primary",

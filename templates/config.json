@@ -59,5 +59,7 @@
     "profile_id": "J0",
     "real_journal_name_hidden_from_reviewers": true,
     "description": "Anonymous target-journal profile used only for journal/profile fit scoring."
-  }
+  },
+  "deid_identification_confidence_threshold": 0.7,
+  "novelty_assessment_required_for_human_review": true
 }

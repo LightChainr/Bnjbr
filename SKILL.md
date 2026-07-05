@@ -1,6 +1,6 @@
 ---
 name: bnjbr
-description: Run a blinded near-journal benchmarking review for presubmission manuscript assessment. Use this skill in agentic coding/research environments to construct an auditable comparator pool, anonymize manuscripts, run text-only de-identification checks, score blinded dossiers with multiple reviewer agents, aggregate scores with gates, and produce relative journal/profile-fit guidance without predicting acceptance probability.
+description: Run a blinded near-journal benchmarking review for presubmission manuscript assessment. Use this skill in agentic coding/research environments to construct an auditable comparator pool with high-similarity checks, anonymize manuscripts, run no-tool text-only de-identification checks, score blinded dossiers with multiple reviewer agents including explicit novelty assessments, aggregate scores with gates, and produce relative journal/profile-fit guidance without predicting acceptance probability.
 ---
 
 # BNJBR Skill：盲法近刊基准评审法
@@ -31,7 +31,7 @@ BNJBR（Blinded Near-Journal Benchmarking Review，盲法近刊基准评审法�
 3. **目标论文盲法混入**：目标论文必须随机混入对照池，统一匿名编号。
 4. **admin metadata 与 reviewer packet 分离**：含 `is_target`、`source_url`、`journal_relation`、目标路径和 notes 的 admin 文件不能给评分 Agent。
 5. **科学质量与期刊适配分层**：科学质量可完全盲评；期刊适配应基于匿名期刊画像 J0，而不是暴露真实期刊名、影响因子、分区或用户期望。
-6. **脱敏是操作性盲法**：本门控检查匿名文本本身是否泄露身份，不保证全网不可检索或模型从训练记忆中无法识别。
+6. **脱敏攻击门控是 no-tool text-only gate**：攻击 Agent 只能阅读匿名评审文本，不得调用搜索、数据库、代码仓库、网页、训练集记忆提示或任何外部工具。本门控只回答一个问题：匿名文本本身是否已经足以让攻击 Agent 高把握度识别评审用论文。需要外部检索才能定位的情况不构成本门控失败。
 7. **评分阶段必须独立**：评分 Agent 不应知道目标论文身份、检索过程、脱敏过程、其他 Agent 评分或用户期待。
 8. **结果必须带门控和不确定性**：任何数字都必须同时报告对照池构成、证据层级、评分覆盖、一致性和 warnings。
 9. **不输出接收概率**：不得输出“中稿概率”“稳收”“一定拒稿”等结论。
@@ -122,7 +122,26 @@ YearWindow = 1 year -> 2 years -> 3 years
 
 ### Step 4：脱敏攻击测试
 
-由攻击 Agent 只根据匿名 dossier 做 text-only exposure check。若高风险，返回重脱敏。
+由攻击 Agent 只根据匿名 dossier 做 **no-tool text-only exposure check**。这是主流程唯一脱敏门控。
+
+攻击 Agent 必须满足：
+
+```text
+- 不得使用搜索引擎
+- 不得使用 PubMed、Google Scholar、Crossref、Semantic Scholar 等数据库
+- 不得打开 URL、DOI、代码仓库、注册库或补充材料
+- 不得查看原文、检索记录、admin metadata 或编号映射表
+- 不得用“我可以去搜到”作为失败理由
+```
+
+判断标准：
+
+```text
+Pass：只能做低置信度主题猜测；匿名文本本身不足以定位具体论文。
+Re-anonymize：匿名文本内含直接或近直接身份线索，攻击 Agent 在不使用外部工具时也能高把握度定位来源。
+```
+
+若高风险，返回重脱敏。外部检索辅助重识别可以作为额外研究敏感性分析，但不属于 BNJBR 主门控。
 
 ### Step 5：构建 reviewer packet
 
