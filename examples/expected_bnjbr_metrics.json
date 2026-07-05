@@ -1,0 +1,334 @@
+{
+  "report_schema_version": "1.3.1",
+  "target_paper_id": "P003",
+  "target_comparators": 10,
+  "minimum_comparators": 6,
+  "minimum_formal_agreement": 0.5,
+  "evidence_level_weight_map": {
+    "full_text": 1.0,
+    "abstract_only": 0.7,
+    "metadata_only": 0.4
+  },
+  "selected_inclusion_tiers": [
+    "primary",
+    "year_extended",
+    "adjacent_expanded"
+  ],
+  "valid_comparator_count": 6,
+  "full_text_scored_comparator_count": 4,
+  "pool_comparator_count": 6,
+  "formal_evaluation": false,
+  "full_text_gate_passed": false,
+  "deid_gate_status": "passed",
+  "deid_gate_issues": [],
+  "comparator_weights": {
+    "P001": 0.92,
+    "P002": 0.88,
+    "P004": 0.35277789397056447,
+    "P005": 0.3351389992720363,
+    "P006": 0.2833510877763236,
+    "P007": 0.048225243958793906
+  },
+  "scored_comparator_weights": {
+    "P001": 0.92,
+    "P002": 0.88,
+    "P004": 0.35277789397056447,
+    "P005": 0.3351389992720363,
+    "P006": 0.2833510877763236,
+    "P007": 0.048225243958793906
+  },
+  "aggregated_dimension_scores": {
+    "P001": {
+      "novelty": 8.164462809917355,
+      "significance": 8.064462809917355,
+      "method_rigor": 8.264462809917356,
+      "evidence_strength": 8.164462809917355,
+      "reproducibility": 7.964462809917356,
+      "validation_depth": 7.864462809917356,
+      "interpretation_discipline": 8.364462809917354,
+      "presentation_quality": 8.264462809917356,
+      "topic_fit": 8.264462809917356,
+      "article_type_fit": 8.364462809917354,
+      "method_route_fit": 8.164462809917355,
+      "journal_preference_fit": 8.064462809917355,
+      "narrative_appeal": 8.164462809917355,
+      "publication_risk": 2.196694214876033,
+      "revision_feasibility": 8.496694214876033
+    },
+    "P002": {
+      "novelty": 7.6966942148760324,
+      "significance": 7.630578512396694,
+      "method_rigor": 7.796694214876034,
+      "evidence_strength": 7.6966942148760324,
+      "reproducibility": 7.496694214876033,
+      "validation_depth": 7.396694214876033,
+      "interpretation_discipline": 7.9305785123966945,
+      "presentation_quality": 7.796694214876034,
+      "topic_fit": 7.796694214876034,
+      "article_type_fit": 7.9305785123966945,
+      "method_route_fit": 7.6966942148760324,
+      "journal_preference_fit": 7.630578512396694,
+      "narrative_appeal": 7.6966942148760324,
+      "publication_risk": 2.9966942148760336,
+      "revision_feasibility": 7.996694214876033
+    },
+    "P003": {
+      "novelty": 7.396694214876033,
+      "significance": 7.330578512396695,
+      "method_rigor": 7.496694214876033,
+      "evidence_strength": 7.396694214876033,
+      "reproducibility": 6.796694214876033,
+      "validation_depth": 6.696694214876033,
+      "interpretation_discipline": 7.630578512396694,
+      "presentation_quality": 7.496694214876033,
+      "topic_fit": 7.796694214876034,
+      "article_type_fit": 7.9305785123966945,
+      "method_route_fit": 7.396694214876033,
+      "journal_preference_fit": 7.330578512396695,
+      "narrative_appeal": 7.396694214876033,
+      "publication_risk": 3.496694214876033,
+      "revision_feasibility": 7.6966942148760324
+    },
+    "P004": {
+      "novelty": 6.996694214876032,
+      "significance": 6.930578512396694,
+      "method_rigor": 7.064462809917355,
+      "evidence_strength": 6.996694214876032,
+      "reproducibility": 6.796694214876033,
+      "validation_depth": 6.696694214876033,
+      "interpretation_discipline": 7.196694214876032,
+      "presentation_quality": 7.064462809917355,
+      "topic_fit": 7.064462809917355,
+      "article_type_fit": 7.196694214876032,
+      "method_route_fit": 6.996694214876032,
+      "journal_preference_fit": 6.930578512396694,
+      "narrative_appeal": 6.996694214876032,
+      "publication_risk": 4.196694214876033,
+      "revision_feasibility": 7.296694214876034
+    },
+    "P005": {
+      "novelty": 6.696694214876033,
+      "significance": 6.630578512396694,
+      "method_rigor": 6.796694214876033,
+      "evidence_strength": 6.696694214876033,
+      "reproducibility": 6.496694214876032,
+      "validation_depth": 6.3966942148760335,
+      "interpretation_discipline": 6.930578512396694,
+      "presentation_quality": 6.796694214876033,
+      "topic_fit": 6.796694214876033,
+      "article_type_fit": 6.930578512396694,
+      "method_route_fit": 6.696694214876033,
+      "journal_preference_fit": 6.630578512396694,
+      "narrative_appeal": 6.696694214876033,
+      "publication_risk": 4.996694214876032,
+      "revision_feasibility": 6.996694214876032
+    },
+    "P006": {
+      "novelty": 7.796694214876034,
+      "significance": 7.6966942148760324,
+      "method_rigor": 7.864462809917356,
+      "evidence_strength": 7.796694214876034,
+      "reproducibility": 7.596694214876034,
+      "validation_depth": 7.496694214876033,
+      "interpretation_discipline": 7.996694214876033,
+      "presentation_quality": 7.864462809917356,
+      "topic_fit": 7.864462809917356,
+      "article_type_fit": 7.996694214876033,
+      "method_route_fit": 7.796694214876034,
+      "journal_preference_fit": 7.6966942148760324,
+      "narrative_appeal": 7.796694214876034,
+      "publication_risk": 3.196694214876033,
+      "revision_feasibility": 8.064462809917355
+    },
+    "P007": {
+      "novelty": 6.196694214876033,
+      "significance": 6.130578512396695,
+      "method_rigor": 6.296694214876033,
+      "evidence_strength": 6.196694214876033,
+      "reproducibility": 5.996694214876032,
+      "validation_depth": 5.9305785123966945,
+      "interpretation_discipline": 6.3966942148760335,
+      "presentation_quality": 6.296694214876033,
+      "topic_fit": 6.296694214876033,
+      "article_type_fit": 6.3966942148760335,
+      "method_route_fit": 6.196694214876033,
+      "journal_preference_fit": 6.130578512396695,
+      "narrative_appeal": 6.196694214876033,
+      "publication_risk": 5.796694214876033,
+      "revision_feasibility": 6.496694214876032
+    }
+  },
+  "scientific_merit_scores": {
+    "P001": 8.128462809917355,
+    "P002": 7.667471074380165,
+    "P003": 7.271471074380165,
+    "P004": 6.957057851239669,
+    "P005": 6.667471074380165,
+    "P006": 7.7523140495867775,
+    "P007": 6.169504132231405
+  },
+  "journal_fit_scores": {
+    "P001": 8.208462809917355,
+    "P002": 7.756280991735537,
+    "P003": 7.558280991735537,
+    "P004": 7.041090909090908,
+    "P005": 6.756280991735537,
+    "P006": 7.8329586776859506,
+    "P007": 6.248826446280992
+  },
+  "risk_scores_higher_is_worse": {
+    "P001": 2.196694214876033,
+    "P002": 2.9966942148760336,
+    "P003": 3.496694214876033,
+    "P004": 4.196694214876033,
+    "P005": 4.996694214876032,
+    "P006": 3.196694214876033,
+    "P007": 5.796694214876033
+  },
+  "risk_control_scores": {
+    "P001": 7.8033057851239676,
+    "P002": 7.003305785123967,
+    "P003": 6.503305785123967,
+    "P004": 5.803305785123967,
+    "P005": 5.003305785123968,
+    "P006": 6.8033057851239676,
+    "P007": 4.203305785123967
+  },
+  "revision_feasibility_scores": {
+    "P001": 8.496694214876033,
+    "P002": 7.996694214876033,
+    "P003": 7.6966942148760324,
+    "P004": 7.296694214876034,
+    "P005": 6.996694214876032,
+    "P006": 8.064462809917355,
+    "P007": 6.496694214876032
+  },
+  "target_scientific_percentile": 26.109023092517344,
+  "target_journal_fit_percentile": 26.109023092517344,
+  "target_scientific_position_label": "Lower-middle tier in this run",
+  "target_journal_fit_position_label": "Lower-middle tier in this run",
+  "target_submission_readiness": 39.57631616476214,
+  "target_publication_risk_level": "Low",
+  "kendalls_w_by_dimension": {
+    "novelty": 1.0,
+    "significance": 1.0,
+    "method_rigor": 1.0,
+    "evidence_strength": 1.0,
+    "reproducibility": 1.0,
+    "validation_depth": 1.0,
+    "interpretation_discipline": 1.0,
+    "presentation_quality": 1.0,
+    "topic_fit": 1.0,
+    "article_type_fit": 1.0,
+    "method_route_fit": 1.0,
+    "journal_preference_fit": 1.0,
+    "narrative_appeal": 1.0,
+    "publication_risk": 1.0,
+    "revision_feasibility": 1.0
+  },
+  "dimension_reliability": {
+    "novelty": 0.8066666666666665,
+    "significance": 0.8066666666666665,
+    "method_rigor": 0.8066666666666665,
+    "evidence_strength": 0.8066666666666665,
+    "reproducibility": 0.8066666666666665,
+    "validation_depth": 0.8066666666666665,
+    "interpretation_discipline": 0.8066666666666665,
+    "presentation_quality": 0.8066666666666665,
+    "topic_fit": 0.8066666666666665,
+    "article_type_fit": 0.8066666666666665,
+    "method_route_fit": 0.8066666666666665,
+    "journal_preference_fit": 0.8066666666666665,
+    "narrative_appeal": 0.8066666666666665,
+    "publication_risk": 0.8066666666666665,
+    "revision_feasibility": 0.8066666666666665
+  },
+  "overall_agent_agreement": 1.0,
+  "comparator_pool_composition": {
+    "direct_topic_threshold": 0.85,
+    "pool_candidate_count": 6,
+    "scored_candidate_count": 6,
+    "target_journal_scored_count": 4,
+    "direct_topic_scored_count": 2,
+    "scored_evidence_level_counts": {
+      "abstract_only": 1,
+      "full_text": 4,
+      "metadata_only": 1
+    },
+    "pool_evidence_level_counts": {
+      "abstract_only": 1,
+      "full_text": 4,
+      "metadata_only": 1
+    },
+    "scored_tier_counts": {
+      "adjacent_expanded": 2,
+      "primary": 2,
+      "year_extended": 2
+    },
+    "scored_journal_relation_counts": {
+      "adjacent_close": 1,
+      "adjacent_moderate": 1,
+      "target": 4
+    }
+  },
+  "sensitivity_analyses": [
+    {
+      "name": "only_target_journal",
+      "remaining_comparators": 4,
+      "remaining_full_text_comparators": 3,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    },
+    {
+      "name": "only_direct_topic",
+      "remaining_comparators": 2,
+      "remaining_full_text_comparators": 2,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    },
+    {
+      "name": "leave_one_cluster_out:adjacent_journal",
+      "remaining_comparators": 4,
+      "remaining_full_text_comparators": 3,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    },
+    {
+      "name": "leave_one_cluster_out:computational_mechanism",
+      "remaining_comparators": 4,
+      "remaining_full_text_comparators": 2,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    },
+    {
+      "name": "leave_one_cluster_out:direct_topic",
+      "remaining_comparators": 4,
+      "remaining_full_text_comparators": 2,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    },
+    {
+      "name": "leave_one_cluster_out:journal_target",
+      "remaining_comparators": 2,
+      "remaining_full_text_comparators": 1,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    },
+    {
+      "name": "leave_one_cluster_out:pf_meta",
+      "remaining_comparators": 3,
+      "remaining_full_text_comparators": 2,
+      "evaluable": false,
+      "scientific_percentile": null,
+      "journal_fit_percentile": null
+    }
+  ],
+  "recommendation": "Exploratory assessment only; do not treat this run as a formal benchmark.",
+  "quality_gate_warning": "Only 4 full_text comparators entered scoring; formal ranking requires at least 6 full_text comparators."
+}

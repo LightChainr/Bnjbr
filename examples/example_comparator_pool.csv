@@ -1,0 +1,8 @@
+paper_id,is_target,year,year_delta,journal_relation,topic_weight,type_weight,inclusion_tier,evidence_level,source_url,cluster_tags,notes
+P001,false,2026,0,target,0.92,1.00,primary,full_text,https://example.org/p001,"journal_target;direct_topic;pf_meta",
+P002,false,2026,0,target,0.88,1.00,primary,full_text,https://example.org/p002,"journal_target;direct_topic;pf_meta",
+P003,true,2026,0,target,1.00,1.00,target,full_text,file:///path/to/target_manuscript,"target_manuscript;pf_meta",目标论文；映射表不得给评分 Agent
+P004,false,2025,1,target,0.80,1.00,year_extended,abstract_only,https://example.org/p004,"journal_target;pf_meta",
+P005,false,2025,1,target,0.76,0.70,year_extended,full_text,https://example.org/p005,"journal_target;computational_mechanism",
+P006,false,2024,2,adjacent_close,0.84,1.00,adjacent_expanded,full_text,https://example.org/p006,"computational_mechanism;adjacent_journal",
+P007,false,2024,2,adjacent_moderate,0.62,0.70,adjacent_expanded,metadata_only,https://example.org/p007,"adjacent_journal",

@@ -1,0 +1,56 @@
+{
+  "current_year": 2026,
+  "target_paper_id": "P003",
+  "target_comparators": 10,
+  "minimum_comparators": 6,
+  "minimum_reviewer_agents": 3,
+  "require_deid_gate": true,
+  "minimum_formal_agreement": 0.5,
+  "year_half_life": 1.5,
+  "journal_weight_map": {
+    "target": 1.0,
+    "adjacent_close": 0.85,
+    "adjacent_moderate": 0.7,
+    "supplemental": 0.5,
+    "sensitivity_only": 0.0
+  },
+  "tier_expansion_order": [
+    "primary",
+    "year_extended",
+    "adjacent_expanded"
+  ],
+  "min_topic_weight_main": 0.5,
+  "direct_topic_threshold": 0.85,
+  "sensitivity_cluster_tags": [],
+  "evidence_level_weight_map": {
+    "full_text": 1.0,
+    "abstract_only": 0.7,
+    "metadata_only": 0.4
+  },
+  "scientific_dimensions": {
+    "novelty": 0.1,
+    "significance": 0.14,
+    "method_rigor": 0.22,
+    "evidence_strength": 0.2,
+    "reproducibility": 0.12,
+    "validation_depth": 0.12,
+    "interpretation_discipline": 0.06,
+    "presentation_quality": 0.04
+  },
+  "fit_dimensions": {
+    "topic_fit": 0.24,
+    "article_type_fit": 0.1,
+    "method_route_fit": 0.18,
+    "journal_preference_fit": 0.24,
+    "narrative_appeal": 0.12,
+    "interpretation_discipline": 0.12
+  },
+  "risk_dimension": "publication_risk",
+  "revision_dimension": "revision_feasibility",
+  "readiness_weights": {
+    "scientific_percentile": 0.4,
+    "fit_percentile": 0.3,
+    "revision_feasibility": 0.15,
+    "risk_control": 0.15
+  }
+}
